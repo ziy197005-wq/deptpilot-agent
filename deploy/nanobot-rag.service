@@ -1,0 +1,16 @@
+[Unit]
+Description=Nanobot knowledge API
+
+[Service]
+WorkingDirectory=%h/nanobot
+Environment=PYTHONUTF8=1
+Environment=NANOBOT_RAG_DATA=%h/nanobot-data
+Environment=NANOBOT_RAG_OFFLINE=1
+EnvironmentFile=-%h/.config/nanobot-rag.env
+ExecStart=%h/nanobot/.venv/bin/python -m nanobot.rag_api
+UMask=0077
+NoNewPrivileges=yes
+TimeoutStopSec=45
+
+[Install]
+WantedBy=default.target

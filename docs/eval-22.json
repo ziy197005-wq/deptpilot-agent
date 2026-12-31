@@ -1,0 +1,1538 @@
+{
+  "model": "qwen3.5:2b",
+  "summary": {
+    "total": 52,
+    "completed": 52,
+    "tools_ok": {
+      "correct": 51,
+      "count": 52,
+      "rate": 0.9808
+    },
+    "hit3": {
+      "correct": 39,
+      "count": 39,
+      "rate": 1.0
+    },
+    "answer_ok": {
+      "correct": 50,
+      "count": 52,
+      "rate": 0.9615
+    },
+    "citation_ok": {
+      "correct": 39,
+      "count": 39,
+      "rate": 1.0
+    },
+    "refusal_ok": {
+      "correct": 8,
+      "count": 9,
+      "rate": 0.8889
+    },
+    "passed": {
+      "correct": 50,
+      "count": 52,
+      "rate": 0.9615
+    },
+    "median_ms": 1008.0,
+    "p50_ms": 1008,
+    "p95_ms": 4932,
+    "p99_ms": 8673,
+    "total_ms": 87703,
+    "first_ms": 4899,
+    "later_median_ms": 1008
+  },
+  "rows": [
+    {
+      "timings": {
+        "model": 4639,
+        "tool": 107,
+        "retrieval": 29
+      },
+      "citation_ok": null,
+      "refusal_ok": null,
+      "id": "math",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "knowledge_search"
+      ],
+      "tools_ok": false,
+      "hit3": null,
+      "modes": [
+        "bm25",
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": false,
+      "passed": false,
+      "ms": 4899,
+      "stages": [
+        "model",
+        "tool",
+        "rewrite",
+        "tool"
+      ]
+    },
+    {
+      "timings": {
+        "model": 518,
+        "tool": 2
+      },
+      "citation_ok": null,
+      "refusal_ok": null,
+      "id": "finance",
+      "status": "completed",
+      "tools": [
+        "department_lookup"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [],
+      "answer": "财务部分机：8203 [模拟通讯录]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 525,
+      "stages": [
+        "model",
+        "tool"
+      ]
+    },
+    {
+      "timings": {
+        "model": 938,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "travel",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "差旅报销期限为出差结束后七天。 [knowledge/policy.md:1]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 955,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 992,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "leave",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "年假申请需提前三天提交，由部门负责人审批。 [knowledge/policy.md:2]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1008,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 974,
+        "tool": 10,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "room",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "会议室预订可在办公系统中取消。 [knowledge/policy.md:4]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 990,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 980,
+        "tool": 13,
+        "retrieval": 13
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "badge",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工门禁卡由人力资源部发放，领取时须出示工牌。 [knowledge/policy.md:5]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 999,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 8652,
+        "tool": 12,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "laptop",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "department_lookup"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工领取笔记本电脑需向信息技术部提交设备申请单。 [knowledge/policy.md:3]\n信息技术部分机：8106 [模拟通讯录]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 8673,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 830,
+        "tool": 11,
+        "retrieval": 10
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "unknown",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 846,
+      "stages": [
+        "model",
+        "tool",
+        "rewrite"
+      ]
+    },
+    {
+      "timings": {
+        "model": 4907,
+        "tool": 17,
+        "retrieval": 17
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-1",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "差旅报销期限为出差结束后七天。 [knowledge/policy.md:1]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 4932,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 4894,
+        "tool": 12,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-2",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "年假申请需提前三天提交，由部门负责人审批。 [knowledge/policy.md:2]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 4911,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 4557,
+        "tool": 14,
+        "retrieval": 14
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-3",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工领取笔记本电脑需向信息技术部提交设备申请单。 [knowledge/policy.md:3]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 4577,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 995,
+        "tool": 13,
+        "retrieval": 13
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-4",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "会议室预订可在办公系统中取消。 [knowledge/policy.md:4]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1013,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 4607,
+        "tool": 12,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-5",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工门禁卡由人力资源部发放，领取时须出示工牌。 [knowledge/policy.md:5]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 4624,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 983,
+        "tool": 12,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-6",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "访客预约需提前一个工作日提交，来访当天在东门登记。 [knowledge/policy.md:6]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1000,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 954,
+        "tool": 11,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-7",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "访客预约需提前一个工作日提交，来访当天在东门登记。 [knowledge/policy.md:6]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 970,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1028,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-8",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "打印机故障请在服务台提交维修工单，并附设备编号。 [knowledge/policy.md:7]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1046,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 990,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-9",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "打印机故障请在服务台提交维修工单，并附设备编号。 [knowledge/policy.md:7]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1008,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1078,
+        "tool": 15,
+        "retrieval": 15
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-10",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "工位搬迁需向行政部提交座位变更单。 [knowledge/policy.md:8]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1099,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 903,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-11",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "工位搬迁需向行政部提交座位变更单。 [knowledge/policy.md:8]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 921,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 973,
+        "tool": 10,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-12",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "加班调休须在加班后六十天内使用。 [knowledge/policy.md:9]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 988,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 982,
+        "tool": 13,
+        "retrieval": 13
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-13",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "办公用品每周二在三楼物资室领取。 [knowledge/policy.md:10]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1000,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 948,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-14",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "办公用品每周二在三楼物资室领取。 [knowledge/policy.md:10]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 965,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 975,
+        "tool": 12,
+        "retrieval": 12
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-15",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "员工离职时须在最后工作日归还门禁卡。 [knowledge/policy.md:11]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 992,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 981,
+        "tool": 12,
+        "retrieval": 12
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-16",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "企业邮箱扩容由信息技术部审批。 [knowledge/policy.md:12]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 998,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 910,
+        "tool": 10,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-17",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "培训费用报销需上传课程发票和结业证明。 [knowledge/policy.md:13]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 927,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 956,
+        "tool": 10,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-18",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "工资条每月八日在员工自助平台发布。 [knowledge/policy.md:14]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 971,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 970,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-19",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "工资条每月八日在员工自助平台发布。 [knowledge/policy.md:14]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 987,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1010,
+        "tool": 12,
+        "retrieval": 12
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "policy-20",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "停车位申请需提交驾驶证和行驶证。 [knowledge/policy.md:15]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1028,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 977,
+        "tool": 11,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "ambiguous-21",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工门禁卡由人力资源部发放，领取时须出示工牌。 [knowledge/policy.md:5]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 992,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 991,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "ambiguous-22",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工领取笔记本电脑需向信息技术部提交设备申请单。 [knowledge/policy.md:3]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1008,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 951,
+        "tool": 10,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "ambiguous-23",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "会议室预订可在办公系统中取消。 [knowledge/policy.md:4]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 967,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 943,
+        "tool": 12,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "ambiguous-24",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "工资条每月八日在员工自助平台发布。 [knowledge/policy.md:14]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 960,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 939,
+        "tool": 12,
+        "retrieval": 12
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "ambiguous-25",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "访客预约需提前一个工作日提交，来访当天在东门登记。 [knowledge/policy.md:6]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 957,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 949,
+        "tool": 11,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "ambiguous-26",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "差旅报销期限为出差结束后七天。 [knowledge/policy.md:1]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 965,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1151,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "refusal-27",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1169,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "rewrite"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1713,
+        "tool": 28,
+        "retrieval": 27
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "refusal-28",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25",
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1750,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "rewrite",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1167,
+        "tool": 22,
+        "retrieval": 22
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "refusal-29",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25",
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1197,
+      "stages": [
+        "model",
+        "tool",
+        "rewrite",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1184,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "refusal-30",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1200,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "rewrite"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1166,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "refusal-31",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1182,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "rewrite"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1196,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "refusal-32",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1212,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "rewrite"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1709,
+        "tool": 23,
+        "retrieval": 23
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "refusal-33",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25",
+        "bm25"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1739,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "rewrite",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1005,
+        "tool": 13,
+        "retrieval": 12
+      },
+      "citation_ok": null,
+      "refusal_ok": false,
+      "id": "refusal-34",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "访客预约需提前一个工作日提交，来访当天在东门登记。 [knowledge/policy.md:6]",
+      "answer_ok": false,
+      "passed": false,
+      "ms": 1023,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 538,
+        "tool": 0
+      },
+      "citation_ok": null,
+      "refusal_ok": null,
+      "id": "directory-35",
+      "status": "completed",
+      "tools": [
+        "department_lookup"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [],
+      "answer": "信息技术部分机：8106 [模拟通讯录]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 543,
+      "stages": [
+        "model",
+        "tool"
+      ]
+    },
+    {
+      "timings": {
+        "model": 496,
+        "tool": 0
+      },
+      "citation_ok": null,
+      "refusal_ok": null,
+      "id": "directory-36",
+      "status": "completed",
+      "tools": [
+        "department_lookup"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [],
+      "answer": "人力资源部分机：8301 [模拟通讯录]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 501,
+      "stages": [
+        "model",
+        "tool"
+      ]
+    },
+    {
+      "timings": {
+        "model": 1472,
+        "tool": 13,
+        "retrieval": 13
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "multi-37",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "department_lookup"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工门禁卡由人力资源部发放，领取时须出示工牌。 [knowledge/policy.md:5]\n人力资源部分机：8301 [模拟通讯录]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1492,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 5229,
+        "tool": 20,
+        "retrieval": 20
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "multi-38",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "department_lookup"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "企业邮箱扩容由信息技术部审批。 [knowledge/policy.md:12]\n信息技术部分机：8106 [模拟通讯录]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 5258,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 4577,
+        "tool": 10,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "followup-39",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "年假申请需提前三天提交，由部门负责人审批。 [knowledge/policy.md:2]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 4663,
+      "stages": [
+        "context",
+        "model",
+        "tool",
+        "review",
+        "save"
+      ],
+      "context_tokens": 31
+    },
+    {
+      "timings": {
+        "model": 948,
+        "tool": 14,
+        "retrieval": 13
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "followup-40",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "访客预约需提前一个工作日提交，来访当天在东门登记。 [knowledge/policy.md:6]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1000,
+      "stages": [
+        "context",
+        "model",
+        "tool",
+        "review",
+        "save"
+      ],
+      "context_tokens": 26
+    },
+    {
+      "timings": {
+        "model": 930,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "followup-41",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "办公用品每周二在三楼物资室领取。 [knowledge/policy.md:10]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 980,
+      "stages": [
+        "context",
+        "model",
+        "tool",
+        "review",
+        "save"
+      ],
+      "context_tokens": 34
+    },
+    {
+      "timings": {
+        "model": 996,
+        "tool": 10,
+        "retrieval": 10
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "followup-42",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "工资条每月八日在员工自助平台发布。 [knowledge/policy.md:14]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1044,
+      "stages": [
+        "context",
+        "model",
+        "tool",
+        "review",
+        "save"
+      ],
+      "context_tokens": 30
+    },
+    {
+      "timings": {
+        "model": 985,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "followup-43",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工门禁卡由人力资源部发放，领取时须出示工牌。 [knowledge/policy.md:5]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1036,
+      "stages": [
+        "context",
+        "model",
+        "tool",
+        "review",
+        "save"
+      ],
+      "context_tokens": 38
+    },
+    {
+      "timings": {
+        "model": 959,
+        "tool": 11,
+        "retrieval": 11
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "followup-44",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "bm25"
+      ],
+      "answer": "新员工领取笔记本电脑需向信息技术部提交设备申请单。 [knowledge/policy.md:3]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 1008,
+      "stages": [
+        "context",
+        "model",
+        "tool",
+        "review",
+        "save"
+      ],
+      "context_tokens": 45
+    }
+  ]
+}

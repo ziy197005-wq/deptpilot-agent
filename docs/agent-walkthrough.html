@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>制度问答流程演练 · Nanobot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f7;color:#172f40;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 5vw}header,footer,.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #b6cbd0;padding-bottom:15px}a{color:#086860}h1{font-size:clamp(25px,4vw,39px);line-height:1.35;margin:32px 0 8px}p{margin:0 0 18px}small,footer{color:#486171;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:10px 14px;text-align:left}button:focus-visible,a:focus-visible{outline:3px solid #ba6500}button:hover{background:#dbecea}button:disabled{opacity:.38;cursor:default}
+nav{display:flex;flex-wrap:wrap;margin:24px 0 18px;gap:4px}nav button[aria-pressed=true],#next{color:white;background:#07665f;border-radius:5px}
+section{display:grid;grid-template-columns:34% 66%;background:white;box-shadow:0 5px 18px #122a390a;border:1px solid #ccdce2}
+ol{list-style:none;padding:18px 12px;margin:0;background:#e5eef2}li button{width:100%;display:flex;gap:13px;align-items:center;border-radius:5px}li button[aria-current=step]{background:white;color:#07665f;font-weight:700}i{font:14px monospace;color:#456372}
+article{padding:clamp(18px,4vw,42px);min-width:0;display:flex;flex-direction:column}h2{margin:8px 0 14px;font-size:24px}blockquote{margin:0 0 24px;border-left:4px solid #0a8176;padding:8px 18px;background:#eef8f6}code{overflow-wrap:anywhere}details{margin:0 0 24px}summary{cursor:pointer;color:#07665f;font-weight:600}details p{margin-top:10px}.controls{margin-top:auto;border-top:1px solid #dce5e9;padding-top:14px}footer{margin:22px 0}
+@media(max-width:720px){section{grid-template-columns:1fr}ol{display:flex;flex-wrap:wrap;padding:8px}li button,nav button{font-size:14px;padding:7px}li button{gap:6px}main{padding:20px 4vw}article{padding:18px}}
+</style>
+<main>
+<header><strong>Nanobot　/　制度问答演练</strong><small>本地静态示例 · 不调用模型或业务库</small></header>
+<h1 id="question"></h1><p id="intro"></p>
+<nav aria-label="选择业务情景"></nav>
+<section><ol aria-label="请求经过的步骤"></ol>
+<article aria-live="polite">
+<small id="count"></small><h2></h2><p id="explain"></p>
+<blockquote id="result"></blockquote>
+<details><summary>面试追问　<span id="ask"></span></summary><p id="answer"></p></details>
+<div class="controls"><button id="prev">← 上一步</button><button id="next">下一步 →</button></div>
+</article></section>
+<footer><span>先说出下一步，再按左右方向键核对。</span><a href="release-22.zh.md">查看验收报告</a></footer>
+</main>
+<script>
+const auth=['确认身份','FastAPI 从登录会话取出员工角色和部门，在服务端构造研发工作区。','可查研发制度。财务同名文件不进入本轮候选。','谁决定数据范围？','服务端按身份决定。模型提出检索词，工具只能在分配的工作区执行。','rag_api.py'],
+route=['选择工具','AgentRunner 把问题和允许使用的工具交给 Provider。这个例子中模型选择查制度，guided 策略校验后交给工具层。','通过 MCP stdio 调用 knowledge_search。','为什么还需要 Provider？','Provider 适配模型，MCP 负责工具发现和调用。两者位于循环的不同位置。','agent/rag_runtime.py'],
+rank=['混合检索','BM25 找关键词，BGE-M3 找语义相似内容。加权 RRF 合并名次，满足条件且内存允许时可以重排。','研发候选包含 badge.md 第 1 行，提到蓝桥窗口。','重排等于选证吗？','重排只调整优先级，后面的证据审核还可以拒绝所有候选。跨机验收关闭了重排。','agent/tools/knowledge.py'],
+question='新员工去哪里领门禁卡？';
+const cases=[
+['正常问答',question,'研发与财务都有同名制度。跟踪研发员工的一次模型请求。',[auth,route,rank,
+['审核证据','工具结果回到 Runner，模型从候选中选择直接支持问题的编号。程序校验编号，再读取这条证据的原文和出处。','研发门禁卡在蓝桥窗口领取。 [knowledge/badge.md:1]','能完全避免幻觉吗？','编号校验限制了引用范围，但仍可能选错条款。还要分别评测召回和选证。','agent/rag_runtime.py'],
+['返回结果','网页展示回答和执行链。符合条件的本地会话可以保存这轮问答。','验收对照中，财务员工得到的是银杏窗口。','如何验证隔离？','使用两个部门的独立会话，准备同名、内容不同的文件，检查原文与出处，再仅删除其中一份。','rag_chat.html']]],
+['证据不足','补办门禁卡需要多少钱？','已知制度只写了领取地点。观察相似候选为什么不能直接作为答案。',[auth,route,rank,
+['改写再查','选证时，候选只有地点，没有金额。若返回 0，运行时可生成一条不同的同义查询，再查一次。','例如改写为“门禁卡补办费用”。这是演练用词。','如何防止循环？','默认最多改写一次，检查是否重复，并设置 Agent 总轮数上限。','agent/rag_runtime.py'],
+['结束问答','第二次检索替换旧候选。如果仍然找不到费用依据，就结束这轮问答。','资料不足。','如何判断是模型误拒？','逐项核对原文、实际召回和所选证据。如果正确金额已经在候选里，重点检查选证。','agent/rag_runtime.py']]],
+['离线检索',question,'默认双击启动脚本进入此模式。对比模型流程少了哪些步骤。',[auth,
+['跳过模型','网关识别离线标志，直接调用知识检索工具，关闭生成、向量和重排。','返回 retrieval_only，原因是 offline。','和内存不足相同吗？','两者都可能只返回证据。低内存路径的原因是 low_memory，向量能否使用还取决于可用内存。','rag_api.py'],
+['展示原文','网页显示匹配段落和文件行号，不产生模型答案，也不写这轮会话历史。','可演示文档检索与权限，无法据此评价模型。','如何证明走了混合检索？','在模型模式检查实际检索字段 mode 是否为 hybrid。仅仅配置了向量模型还不够。','rag_chat.html']]],
+['审批删除','研发撤销制度，财务还能查到吗？','演示研发编辑发起申请，管理员批准后，两个部门的结果如何变化。',[auth,
+['提交申请','编辑针对已保存的版本提交删除申请。服务端记录文件、部门、申请人和版本。','待审期间仍可检索。重复提交不会延长原截止时间。','15 分钟后会删除吗？','会过期，原文保留。审批和查询时后台检查时间，过期后可重新申请。','rag_access.py'],
+['核对版本','管理员批准时后台再次比对版本。如果文档已改变，旧审批不能删除新文件。','本例版本一致，仅删除研发文件。','为什么不让模型执行？','审批必须按账号、状态、版本和时间做确定性校验，走受控管理接口。','rag_access.py'],
+['同步向量','随后执行完整向量同步。按工作区和模型划分范围，使用内容摘要识别失效记录。','研发向量移除，财务同名制度仍可复用。','暂时读取失败怎么办？','扫描不完整时暂停持久化同步，避免误清除。待完整读取后再进行差异更新。','agent/tools/knowledge.py']]]];
+const $=s=>document.querySelector(s), put=(id,v)=>$(id).textContent=v;
+let scene=0,step=0;
+function draw(){
+ const [,title,desc,list]=cases[scene], [name,body,out,q,a,file]=list[step];
+ put('#question',title);put('#intro',desc);
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===scene));
+ $('ol').replaceChildren(...list.map(([label],i)=>{
+ const li=document.createElement('li'),b=document.createElement('button'),n=document.createElement('i');
+ n.textContent=String(i+1).padStart(2,'0');b.append(n,label);b.setAttribute('aria-current',i===step?'step':'false');
+ b.onclick=()=>{step=i;draw();$('li [aria-current=step]').focus()};li.append(b);return li;
+ }));
+ put('#count','步骤 '+(step+1)+' / '+list.length+'　·　'+file);put('h2',name);put('#explain',body);
+ put('#result',out);put('#ask',q);put('#answer',a);$('details').open=false;
+ $('#prev').disabled=!step;put('#next',step===list.length-1?'再练一次':'下一步 →');
+}
+cases.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{scene=i;step=0;draw()};$('nav').append(b)});
+$('#prev').onclick=()=>{if(step){step--;draw()}};
+$('#next').onclick=()=>{step=(step+1)%cases[scene][3].length;draw()};
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()});
+draw();
+</script></html>

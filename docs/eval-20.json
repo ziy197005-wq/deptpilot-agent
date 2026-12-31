@@ -1,0 +1,279 @@
+{
+  "model": "qwen3.5:2b",
+  "summary": {
+    "total": 8,
+    "completed": 8,
+    "tools_ok": {
+      "correct": 7,
+      "count": 8,
+      "rate": 0.875
+    },
+    "hit3": {
+      "correct": 5,
+      "count": 5,
+      "rate": 1.0
+    },
+    "answer_ok": {
+      "correct": 7,
+      "count": 8,
+      "rate": 0.875
+    },
+    "citation_ok": {
+      "correct": 5,
+      "count": 5,
+      "rate": 1.0
+    },
+    "refusal_ok": {
+      "correct": 1,
+      "count": 1,
+      "rate": 1.0
+    },
+    "passed": {
+      "correct": 7,
+      "count": 8,
+      "rate": 0.875
+    },
+    "median_ms": 10143.0,
+    "p50_ms": 10134,
+    "p95_ms": 13838,
+    "p99_ms": 13838,
+    "total_ms": 81690,
+    "first_ms": 13006,
+    "later_median_ms": 10134
+  },
+  "rows": [
+    {
+      "timings": {
+        "model": 7457,
+        "tool": 5421,
+        "embedding": 5334,
+        "retrieval": 32
+      },
+      "citation_ok": null,
+      "refusal_ok": null,
+      "id": "math",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "knowledge_search"
+      ],
+      "tools_ok": false,
+      "hit3": null,
+      "modes": [
+        "hybrid",
+        "hybrid"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": false,
+      "passed": false,
+      "ms": 13006,
+      "stages": [
+        "model",
+        "tool",
+        "rewrite",
+        "tool"
+      ]
+    },
+    {
+      "timings": {
+        "model": 3729,
+        "tool": 2
+      },
+      "citation_ok": null,
+      "refusal_ok": null,
+      "id": "finance",
+      "status": "completed",
+      "tools": [
+        "department_lookup"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [],
+      "answer": "财务部分机：8203 [模拟通讯录]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 3736,
+      "stages": [
+        "model",
+        "tool"
+      ]
+    },
+    {
+      "timings": {
+        "model": 7328,
+        "tool": 2819,
+        "embedding": 2803,
+        "retrieval": 16
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "travel",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "hybrid"
+      ],
+      "answer": "差旅报销期限为出差结束后七天。 [knowledge/policy.md:1]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 10152,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 7376,
+        "tool": 2751,
+        "embedding": 2738,
+        "retrieval": 13
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "leave",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "hybrid"
+      ],
+      "answer": "年假申请需提前三天提交，由部门负责人审批。 [knowledge/policy.md:2]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 10134,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 7343,
+        "tool": 2771,
+        "embedding": 2759,
+        "retrieval": 12
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "room",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "hybrid"
+      ],
+      "answer": "会议室预订可在办公系统中取消。 [knowledge/policy.md:4]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 10121,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 7361,
+        "tool": 2759,
+        "embedding": 2746,
+        "retrieval": 13
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "badge",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "hybrid"
+      ],
+      "answer": "新员工门禁卡由人力资源部发放，领取时须出示工牌。 [knowledge/policy.md:5]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 10128,
+      "stages": [
+        "model",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 11083,
+        "tool": 2746,
+        "embedding": 2730,
+        "retrieval": 15
+      },
+      "citation_ok": true,
+      "refusal_ok": null,
+      "id": "laptop",
+      "status": "completed",
+      "tools": [
+        "knowledge_search",
+        "department_lookup"
+      ],
+      "tools_ok": true,
+      "hit3": true,
+      "modes": [
+        "hybrid"
+      ],
+      "answer": "新员工领取笔记本电脑需向信息技术部提交设备申请单。 [knowledge/policy.md:3]\n信息技术部分机：8106 [模拟通讯录]",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 13838,
+      "stages": [
+        "model",
+        "tool",
+        "review",
+        "tool",
+        "review"
+      ]
+    },
+    {
+      "timings": {
+        "model": 7513,
+        "tool": 3054,
+        "embedding": 3041,
+        "retrieval": 13
+      },
+      "citation_ok": null,
+      "refusal_ok": true,
+      "id": "unknown",
+      "status": "completed",
+      "tools": [
+        "knowledge_search"
+      ],
+      "tools_ok": true,
+      "hit3": null,
+      "modes": [
+        "hybrid"
+      ],
+      "answer": "资料不足。",
+      "answer_ok": true,
+      "passed": true,
+      "ms": 10574,
+      "stages": [
+        "model",
+        "tool",
+        "rewrite"
+      ]
+    }
+  ]
+}

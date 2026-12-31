@@ -1,0 +1,10 @@
+[
+  {"id":"math","question":"17+25","tools":[],"answer":"^42[。.]?$"},
+  {"id":"finance","question":"财务部分机是多少？","tools":["department_lookup"],"answer":"(?<![0-9])8203(?![0-9])"},
+  {"id":"travel","question":"差旅报销期限是几天？","tools":["knowledge_search"],"line":1,"answer":"(?:七|(?<![0-9])7)天"},
+  {"id":"leave","question":"年假申请由谁审批？","tools":["knowledge_search"],"line":2,"answer":"部门负责人"},
+  {"id":"room","question":"在哪里取消会议室预订？","tools":["knowledge_search"],"line":4,"answer":"办公系统"},
+  {"id":"badge","question":"新员工领取门禁卡需要出示什么？","tools":["knowledge_search"],"line":5,"answer":"工牌"},
+  {"id":"laptop","question":"领取笔记本电脑找哪个部门？该部门的分机是多少？","tools":["knowledge_search","department_lookup"],"line":3,"answer":"(?=.*信息技术部)(?=.*(?<![0-9])8106(?![0-9]))"},
+  {"id":"unknown","refusal":true,"question":"宠物寄养补贴的上限是多少？","tools":["knowledge_search"],"answer":"^(?!.*[0-9一二三四五六七八九十百千]+元).*(资料不足|无法确认|未找到|没有相关|未查到)"}
+]

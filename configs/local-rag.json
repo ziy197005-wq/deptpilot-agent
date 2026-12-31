@@ -1,0 +1,21 @@
+{
+  "providers": {"ollama": {"apiBase": "http://127.0.0.1:11434/v1"}},
+  "modelPresets": {
+    "primary": {
+      "provider": "ollama", "model": "qwen3.5:2b",
+      "maxTokens": 512, "contextWindowTokens": 4096, "temperature": 0, "reasoningEffort": "none"
+    }
+  },
+  "agents": {"defaults": {"modelPreset": "primary", "workspace": "./examples/local-rag"}},
+  "tools": {
+    "restrictToWorkspace": true,
+    "file": {
+      "enable": true, "knowledgeSearch": true, "knowledgeEmbedding": "bge-m3:latest",
+      "knowledgeReranker": "qwen3.5:2b", "knowledgeMemoryGuard": true,
+      "knowledgeChunkSize": 500, "knowledgeChunkOverlap": 50, "knowledgeHeadings": true,
+      "knowledgeChunkStrategy": "sentence",
+      "knowledgeParentChars": 850, "knowledgeQueryExpansion": true,
+      "knowledgeMinSimilarity": 0.45
+    }
+  }
+}

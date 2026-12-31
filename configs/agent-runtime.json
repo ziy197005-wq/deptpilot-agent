@@ -1,0 +1,14 @@
+{
+  "strategy": "guided",
+  "toolTransport": "stdio",
+  "allowedTools": ["knowledge_search", "department_lookup"],
+  "toolTimeout": 90,
+  "maxIterations": 4,
+  "maxQueryRewrites": 1,
+  "parallelTools": false,
+  "integerShortcut": true,
+  "unloadAfterRequest": true,
+  "historyTokens": 768,
+  "memoryTopK": 2,
+  "memorySimilarity": 0.55
+}

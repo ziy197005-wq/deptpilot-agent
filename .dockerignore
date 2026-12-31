@@ -12,3 +12,8 @@ nanobot/web/dist/
 node_modules/
 bridge/dist/
 workspace/
+nanobot-vm/
+.env.rag
+.rag-state/
+**/.rag-state/
+.venv/

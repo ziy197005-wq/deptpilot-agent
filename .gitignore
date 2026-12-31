@@ -24,6 +24,9 @@ tui/dist/
 *.pyw
 *.pyz
 __pycache__/
+.rag-state/
+.departments/
+examples/local-rag/.nanobot/
 *.egg-info/
 *.egg
 .venv/
@@ -95,3 +98,11 @@ webui/.verify-*
 nanobot/_build_commit.txt
 
 nanobot/skills/nanobot-document/references/
+
+# Local VMware disks and suspended state
+/nanobot-vm/*
+!/nanobot-vm/Start-Nanobot.cmd
+!/nanobot-vm/Stop-Nanobot.cmd
+
+/evaluation/*.sqlite3
+/.test-*/

@@ -74,6 +74,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+rag = [
+    "psycopg[binary]>=3.2,<4",
+    "fastapi>=0.115,<1", "fastapi-offline>=1.7.7,<2", "uvicorn>=0.34,<1",
+]
 # Keep this empty extra so older updaters can preserve recorded installations.
 api = []
 azure = [
@@ -141,6 +145,8 @@ allow-direct-references = true
 [tool.hatch.build]
 include = [
     "nanobot/**/*.py",
+    "nanobot/rag_*.html",
+    "nanobot/rag_session.js",
     "nanobot/assets/cl100k_base.tiktoken.gz",
     "nanobot/cli/assets/*.png",
     "nanobot/update_contract.json",

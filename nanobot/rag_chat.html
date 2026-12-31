@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nanobot · 知识问答</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fc;color:#142d45;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+header,nav,footer,form,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:16px 4vw;border-bottom:1px solid #dae4ee;background:white}
+strong{font:700 22px "Segoe UI",sans-serif;letter-spacing:-.7px}
+nav{margin-left:auto}
+a,button{color:#095cba;text-decoration:none;cursor:pointer}
+button,input,textarea,select{font:inherit;border:1px solid #cbd9e8;border-radius:9px;background:white;padding:7px 12px}
+button:hover,a:hover{background:#e5f0ff}
+:disabled{opacity:.6;cursor:wait}
+main{width:min(760px,92%);margin:auto}
+#intro{padding:clamp(28px,9vh,96px) 0 24px}
+h1{font-size:clamp(26px,5vw,36px);margin:10px 0}
+p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+small,footer,#status{color:#506780;font-size:13px;overflow-wrap:anywhere}
+#composer{position:sticky;bottom:0;background:#f5f8fc;padding:14px 0}
+section,form{background:white;border:1px solid #cbd9e8;border-radius:18px;padding:16px}
+section{box-shadow:0 8px 26px #163d7110}
+textarea{width:100%;resize:vertical;border:0;padding:6px;color:inherit}
+.primary{background:#095cba;color:white;border:none;padding:9px 20px;margin-left:auto}
+.primary:hover{background:#074887}
+footer{margin-top:10px;justify-content:space-between}
+input{min-width:0;flex:1}
+#notice{color:#a3361a}
+article{margin:24px 0}
+.ask{background:#dcecff;padding:10px 16px;border-radius:18px 18px 3px 18px;width:fit-content;max-width:88%;margin:0 0 16px auto}
+blockquote{border-left:3px solid #5894d7;padding:0 14px;margin:16px 0}
+details{margin-top:12px;font-size:14px}
+summary{cursor:pointer;color:#095cba;overflow-wrap:anywhere}
+ol{list-style:none;padding:0 0 0 6px;margin:16px 0}
+li{position:relative;display:flex;align-items:baseline;gap:8px;border-left:2px solid #cbd9e8;padding:0 0 14px 18px}
+li:last-child{border-color:transparent;padding-bottom:0}
+li::before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:#095cba}
+li.warn::before{background:#bc521c}
+li small{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+[hidden]{display:none}
+@media(max-width:560px){header,nav,.row,form{gap:8px}button,select,.primary{padding:7px 10px}#status{order:3;width:100%}section{padding:10px}footer{gap:4px}}
+</style>
+<header>
+<strong>Nanobot</strong><span id="status">正在加载账号…</span>
+<nav><a id="admin" href="/admin" hidden>管理控制台</a><a href="/knowledge" target="_blank" rel="noopener">知识库</a><a href="/docs" target="_blank" rel="noopener">接口文档</a><button id="reset">新对话</button></nav>
+</header>
+<main>
+<a href="/work" target="_blank" rel="noopener">请假、报销与反馈进度</a>
+<div id="intro">
+<svg width="98" height="78" viewBox="0 0 98 78" aria-hidden="true">
+<path fill="#095cba" d="M1 15 51 26 91 4 68 51 25 74 34 45Z"/>
+<path fill="#75baff" d="M1 15 56 37 91 4 51 26Z"/>
+<path fill="#123f79" d="M25 74 56 37 68 51Z"/>
+<path fill="#3793fa" d="M56 37 91 4 82 30 98 37 78 39 68 51Z"/>
+<circle fill="white" cx="77" cy="29" r="3"/>
+</svg>
+<h1>想查哪项公司制度？</h1>
+<div class="row" id="examples">
+<button>新员工如何领取门禁卡？</button><button>差旅报销期限是几天？</button><button>财务部分机是多少？</button>
+</div>
+</div>
+<div id="log" role="log"></div>
+<div id="composer">
+<section>
+<textarea id="question" rows="3" maxlength="2000" aria-label="问题" placeholder="输入问题，按 Enter 发送，Shift + Enter 换行"></textarea>
+<div class="row">
+<select id="mode" aria-label="查询方式"><option value="agent/chat">Agent 问答</option><option value="policy">制度核验</option><option value="knowledge/search">查原文</option></select>
+<button class="primary" id="send">发送 ↑</button>
+</div>
+</section>
+<footer><span id="hint">正在加载服务…</span><button id="disconnect" hidden>退出登录</button></footer>
+<p role="alert" id="notice"></p>
+</div>
+</main>
+<script nonce="__NONCE__">
+/* session */
+const question = el('question'), mode = el('mode'), log = el('log');
+let local = false, offline = false, session = crypto.randomUUID(), busy = false;
+const search = () => mode.value === 'knowledge/search';
+const policy = () => mode.value === 'policy';
+
+function update() {
+  question.maxLength = search() || policy() ? 256 : 2000;
+  el('hint').textContent = offline ? '离线演示 · 仅检索原文，不写入会话' : search() ? '最多 256 字，不写入会话' :
+    policy() ? '只用本部门制度，最多 256 字，不读写会话' + (local ? '' : '，问题和候选原文将发送给云端模型') :
+    local ? '多轮问答 · 会话明文保存在本机' : '单轮问答 · 问题将发送给云端模型';
+  el('disconnect').hidden = false;
+  el('send').textContent = busy ? '处理中…' : '发送 ↑';
+  for (const control of document.querySelectorAll('button,textarea,select,input')) control.disabled = busy;
+}
+function reset() {
+  session = crypto.randomUUID();
+  log.replaceChildren();
+  el('intro').hidden = false;
+  el('notice').textContent = question.value = '';
+  question.focus();
+}
+const retrievalModes = {hybrid:'混合检索', bm25_fallback:'已降级为关键词检索', bm25:'关键词检索'};
+function timeline(turn, steps, elapsed) {
+  const labels = {
+    queue:'等待执行',input:'接收问题', context:'准备上下文', model:'调用对话模型', review:'模型核对证据',
+    rewrite:'模型改写检索词', arithmetic:'本地算术计算', save:'保存本轮对话',
+    review_cache:'相同候选，复用核验编号',offline:'离线演示，跳过模型', low_memory:'内存保护，跳过对话模型', evidence:'返回候选原文', output:'返回回答'
+  };
+  const tools = {knowledge_search:'知识库检索', department_lookup:'查询部门分机'};
+  const panel = add(turn, 'details', '');
+  add(panel, 'summary', '执行链路 · ' + steps.length + ' 步 · 请求耗时 ' + elapsed + ' ms');
+  const list = add(panel, 'ol', '');
+  for (const step of steps) {
+    const row = add(list, 'li', '');
+    let label = labels[step.stage] || tools[step.name] || '工具调用';
+    if (step.stage === 'context') label += ' · ' + step.notes + ' 条备注，约 ' + step.tokens + ' tokens';
+    if (step.mode) label += ' · ' + retrievalModes[step.mode] + ' · ' + step.hits + ' 条候选';
+    if (step.reason === 'low_memory') label += ' · 内存不足';
+    if (step.reason === 'embedding_error') label += ' · 向量生成失败';
+    if (step.normalized_hits != null) label += ' · 同义归一候选 ' + step.normalized_hits;
+    if (step.semantic_hits != null) label += ' · 向量候选 ' + step.semantic_hits;
+    if (step.storage === 'pgvector') label += ' · pgvector 新增 ' + step.indexed + '、复用 ' + step.reused + '、移除 ' + step.removed;
+    if (step.storage === 'memory_fallback') label += ' · 使用内存向量，未同步数据库';
+    if (step.expanded) label += ' · 展开 ' + step.expanded + ' 条原文';
+    if (step.failed) label += '（失败）';
+    if (step.failed || step.stage === 'low_memory' || step.mode === 'bm25_fallback') row.className = 'warn';
+    add(row, 'span', label);
+    if (step.ms != null) add(row, 'small', step.ms + ' ms');
+  }
+}
+function render(data, elapsed) {
+  const turn = document.createElement('article');
+  add(turn, 'p', question.value.trim()).className = 'ask';
+  if (policy()) add(turn,'small','制度核验 · 单次查询');
+  const docs = data.retrieval || (search() ? data : null);
+  if (data.mode === 'retrieval_only') add(turn, 'b', (data.reason === 'offline' ? '离线演示' : '可用内存不足') +
+    '，仅检索原文，未生成回答或写入会话。');
+  if (docs) {
+    const label = retrievalModes[docs.mode] || '关键词检索';
+    add(turn, 'p', label + ' · ' + docs.hits.length + ' 条候选');
+    for (const hit of docs.hits) {
+      const quote = add(turn, 'blockquote', '');
+      add(quote, 'small', hit.source + ' · 第 ' + hit.line + ' 行');
+      if (hit.section) add(quote, 'small', hit.section);
+      add(quote, 'p', hit.text);
+    }
+    if (!docs.hits.length) add(turn, 'p', '没有匹配的原文，请换个关键词。');
+    if (docs.skipped) add(turn, 'small', '未完整处理的文件数 ' + docs.skipped);
+  } else {
+    add(turn, 'p', data.answer || '模型未返回文本。');
+  }
+  if (search()) add(turn, 'small', 'knowledge_search · ' + elapsed + ' ms');
+  else timeline(turn, data.trace, elapsed);
+  const feedback=add(turn,'div','');
+  const asked=question.value.trim();
+  for(const [kind,label] of [['helpful','有帮助'],['gap','未解决']]){
+    add(feedback,'button',label).onclick=async()=>{
+      const detail=prompt('问题将提交给管理员，可修改后确认。请删除敏感内容，最多 500 字。',asked.slice(0,500));
+      if(!detail?.trim())return;
+      for(const b of feedback.children)b.disabled=true;
+      try{
+        const ticket=await apiRequest('work','POST',{kind,detail},'请检查反馈内容');
+        feedback.textContent='已提交反馈 #'+ticket.id+'，可在反馈进度中查看。';
+      }catch{el('notice').textContent='反馈未提交，请检查内容或稍后重试';for(const b of feedback.children)b.disabled=false}
+    };
+  }
+  log.append(turn);
+  el('intro').hidden = true;
+  question.value = '';
+  turn.scrollIntoView({block:'start'});
+}
+async function request(body) {
+  if (busy) return;
+  busy = true;
+  el('notice').textContent = '';
+  update();
+  try {
+    const response = await appFetch('/v1/' + (body ? (policy() ? 'agent/chat' : mode.value) : 'models'), {
+      method: body ? 'POST' : 'GET',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body), redirect:'error', signal:AbortSignal.timeout(210000)
+    });
+    if (!response.ok) {
+      el('notice').textContent = ({
+        403:'未授权，请检查工具或模型配置。',
+        422:'参数无效，请检查输入长度。', 429:'服务正忙，请稍后重试。',
+        502:'工具或模型调用失败，请检查配置。', 504:'调用超时，请稍后重试。'
+      })[response.status] || '请求失败，请检查服务状态。';
+      return;
+    }
+    const data = await response.json();
+    if (body) {
+      const wait=Number(response.headers.get('X-Queue-Ms'));
+      if (wait && data.trace) data.trace.unshift({stage:'queue',ms:wait});
+      render(data, response.headers.get('X-Elapsed-Ms'));
+    }
+    else {
+      el('admin').hidden = data.user.role !== 'admin';
+      local = data.provider === 'ollama';
+      offline = data.offline;
+      el('status').textContent = data.user.name + ' · ' + data.user.department + ' · ' +
+        (offline ? '离线检索' : data.provider + ' / ' + data.model) +
+        (data.available_gib == null ? '' : ' · 可用内存 ' + data.available_gib.toFixed(1) + ' GiB');
+    }
+  } catch {
+    el('notice').textContent = '未能完成请求，请检查本地服务后重试。';
+  } finally {
+    busy = false;
+    update();
+    question.focus({preventScroll:true});
+  }
+}
+function send() {
+  const text = question.value.trim();
+  if (!text || text.length > question.maxLength) {
+    el('notice').textContent = '请输入 1 至 ' + question.maxLength + ' 个字符。';
+    return;
+  }
+  request(search() ? {query:text} : policy() ? {question:text,policy_only:true} :
+    local ? {question:text, session} : {question:text});
+}
+el('disconnect').onclick = logout;
+el('reset').onclick = reset;
+el('send').onclick = send;
+mode.onchange = update;
+question.onkeydown = event => {
+  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    send();
+  }
+};
+for (const example of el('examples').children) example.onclick = () => {
+  question.value = example.textContent;
+  question.focus();
+};
+request();
+</script>
+</html>

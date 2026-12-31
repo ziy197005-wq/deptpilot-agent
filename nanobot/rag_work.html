@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>业务与反馈 · Nanobot</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}body{margin:auto;background:#f5f8fc;color:#142d45;font:15px/1.7 "Microsoft YaHei UI",sans-serif}
+header,main{max-width:1020px;margin:auto;padding:18px 4vw}
+header,form,article,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid #cbd9e8}strong{font-size:21px;margin-right:auto}
+a,button{color:#095cba;cursor:pointer}form,#list{background:white;border:1px solid #dae4ee;border-radius:12px}
+article,form{padding:16px}article+article{border-top:1px solid #dae4ee}
+article div{flex:1;min-width:min(300px,100%);overflow-wrap:anywhere}
+select,textarea,input,button{padding:8px;border:1px solid #b9cede;border-radius:6px;font:inherit;background:white;max-width:100%}
+textarea{width:100%}small{display:block;color:#506780}#stats{padding:16px 0;color:#075b74;font-weight:bold}
+.primary{background:#095cba;color:white}#message{color:#9b391d}nav{margin:18px 0}h2{margin:0 auto 0 0}[hidden]{display:none!important}
+</style>
+<header><strong>Nanobot · 业务与反馈</strong><a href="/chat">问答</a><a href="/knowledge">知识库</a><a id="admin" href="/admin" hidden>管理控制台</a></header>
+<main><p id="me"></p><section id="stats"></section>
+<form id="create">
+<select id="kind" aria-label="申请类型"><option value="gap">知识缺口</option><option value="helpful">回答有帮助</option><option value="leave">请假申请</option><option value="expense">报销申请</option></select>
+<label id="from" hidden>开始 <input id="start" type="date"></label>
+<label id="to" hidden>结束 <input id="end" type="date"></label>
+<label id="money" hidden>金额（元） <input id="amount" type="number" step="0.01" min="0.01" max="1000000"></label>
+<textarea aria-label="申请说明" id="detail" maxlength="500" required placeholder="填写问题或申请说明。请勿提交敏感信息。" rows="3"></textarea>
+<button class="primary">确认提交</button><small>反馈仅供本人和管理员查看。请假与报销经负责人和管理员审核，仅记录决定，不执行付款或考勤。</small>
+</form>
+<nav><h2>处理记录</h2><select id="filter" aria-label="筛选"><option value="">全部</option><option value="open">待补充知识</option><option value="lead">待初审</option><option value="admin">待终审</option><option value="resolved">已答复</option></select><button id="reload">刷新</button></nav>
+<p id="message" role="status"></p><section id="list"></section></main>
+<script nonce="__NONCE__">
+/* session */
+const kinds={gap:'知识缺口',helpful:'回答有帮助',leave:'请假',expense:'报销'};
+const states={open:'待补充知识',resolved:'已答复',lead:'待初审',admin:'待终审',approved:'已批准',rejected:'已拒绝',withdrawn:'已撤回',recorded:'已记录'};
+function fields(){
+ const k=el('kind').value;
+ el('from').hidden=el('to').hidden=k!=='leave';
+ el('money').hidden=k!=='expense';
+ for(const id of ['start','end','amount']) el(id).required=!el(id).parentElement.hidden;
+}
+el('kind').onchange=fields;
+const api = (path='', body) => apiRequest('work'+path, body ? 'POST' : 'GET', body,
+  '请检查日期、金额和申请说明');
+function update(fn){
+ return task(async()=>{const message=await fn();await load();return message});
+}
+async function load(){
+ const {items,user,lead,stats}=await api(),admin=user.role==='admin';
+ el('me').textContent=user.name+' · '+user.department+' · 部门负责人 '+(lead||'未指定');
+ el('admin').hidden=!admin;
+ const count=s=>items.filter(t=>t.status===s).length;
+ el('stats').textContent=admin?'近期成功问答 '+(stats['POST /v1/agent/chat']||0)+' 次（审计保留范围）　累计有帮助 '+count('recorded')+'　待补充知识 '+count('open')+'　待初审 '+count('lead')+'　待终审 '+count('admin'):'';
+ const list=el('list');list.replaceChildren();
+ for(const t of items){
+  if(el('filter').value && el('filter').value!==t.status)continue;
+  const row=add(list,'article',''),info=add(row,'div','');
+  add(info,'b','#'+t.id+'　'+kinds[t.kind]+' · '+states[t.status]);
+  add(info,'small',[t.department,t.actor,localTime(t.created),t.start?t.start+' 至 '+t.end:'',t.cents?'¥'+(t.cents/100).toFixed(2):''].filter(Boolean).join(' · '));
+  add(info,'p',t.detail);
+  if(t.lead)add(info,'small','初审 '+t.lead+' '+t.lead_note);
+  if(t.reviewer)add(info,'small',t.reviewer+' '+t.note);
+  function action(label,op){
+   add(row,'button',label).onclick=()=>{
+    const note=['reject','resolve'].includes(op)?prompt('处理说明（最多 240 字）'):confirm(label+' #'+t.id+'？')?'':null;
+    if(note!==null)update(async()=>{await api('/'+t.id,{action:op,note})});
+   };
+  }
+  const own=t.actor===user.name;
+  if(own&&['open','lead','admin'].includes(t.status))action('撤回','withdraw');
+  if(own&&t.status==='resolved')action('仍未解决','reopen');
+  if(admin&&t.status==='open')action('答复并标记解决','resolve');
+  if(!own&&((admin&&t.status==='admin')||(user.name===lead&&t.status==='lead'))){
+   action('批准','approve');action('拒绝','reject');
+  }
+ }
+ if(!list.children.length)add(list,'article','暂无符合条件的记录');
+}
+el('create').onsubmit=e=>{
+ e.preventDefault();
+ const kind=el('kind').value,body={kind,detail:el('detail').value};
+ if(kind==='leave')Object.assign(body,{start:el('start').value,end:el('end').value});
+ if(kind==='expense')body.cents=Math.round(Number(el('amount').value)*100);
+ update(async()=>{const data=await api('',body);el('create').reset();fields();el('filter').value='';return '已提交 #'+data.id});
+};
+el('reload').onclick=el('filter').onchange=()=>task(load);
+fields();task(load);
+</script></html>

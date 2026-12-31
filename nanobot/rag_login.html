@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>登录 · Nanobot</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6fc;color:#142d45;font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif;min-height:100svh;display:grid;place-items:center;padding:24px}
+main{width:min(890px,100%);display:grid;grid-template-columns:43% 57%;background:white;border-radius:22px;overflow:hidden;box-shadow:0 18px 60px #183d7012}
+aside{position:relative;background:#113f79;color:white;padding:40px;overflow:hidden;display:flex;flex-direction:column;min-height:500px}
+strong{font:700 25px "Segoe UI",sans-serif;letter-spacing:-1px}
+aside svg{width:100%;margin:auto;display:block}
+aside p{color:#cee5ff;margin:0}
+section{padding:48px clamp(24px,5vw,64px)}
+nav{display:flex;gap:24px;border-bottom:1px solid #dce6f2}
+button,input{font:inherit}
+button{cursor:pointer;border:0;background:none;color:#45617f;padding:9px 0}
+button[aria-pressed=true]{box-shadow:0 2px #095cba;color:#095cba;font-weight:bold}
+h1{font-size:26px;margin:28px 0 4px}
+p{margin:0 0 18px;color:#536c83}
+label{display:block;margin:14px 0}
+input{display:block;margin-top:5px;border-radius:9px;border:1px solid #bdccdf;width:100%;padding:11px;color:inherit}
+:focus-visible{outline:3px solid #66b1ff;outline-offset:2px}
+#submit{background:#095cba;color:white;border-radius:9px;width:100%;padding:12px;margin:8px 0}
+button:hover{color:#095cba}
+#submit:hover{background:#074887}
+button:disabled{opacity:.6;cursor:wait}
+#message{color:#a3361a;min-height:24px;margin:5px 0}
+#message.ok{color:#126244}
+[hidden]{display:none}
+@media(max-width:680px){body{padding:14px}main{display:block}aside{padding:18px 24px;min-height:0}aside svg{width:84px;position:absolute;right:14px;top:9px}section{padding:22px}h1{margin-top:17px}aside p{font-size:13px}}
+</style>
+<main>
+<aside>
+<strong>Nanobot</strong>
+<svg viewBox="0 0 300 260" aria-hidden="true">
+<path d="M-20 223Q60 154 97 225T232 170" fill="none" stroke="#75baff" stroke-width="2" stroke-dasharray="5 8"/>
+<path fill="#478de0" d="M12 68 153 98 271 26 205 164 76 230 102 149Z"/>
+<path fill="#b5dcff" d="M12 68 168 125 271 26 153 98Z"/>
+<path fill="#1663b8" d="M76 230 168 125 205 164Z"/>
+<path fill="#fff" d="M168 125 271 26 245 104 287 125 230 131 205 164Z"/>
+<circle fill="#113f79" cx="228" cy="100" r="7"/>
+</svg>
+<p>企业知识库与智能问答</p>
+</aside>
+<section>
+<nav><button id="signin" aria-pressed="true">账号登录</button><button id="signup" aria-pressed="false">员工注册</button></nav>
+<h1 id="title">欢迎回来</h1><p id="hint">员工和管理员使用同一入口登录。</p>
+<form id="form">
+<label>用户名<input id="name" required maxlength="32" autocomplete="username" pattern="[a-zA-Z0-9_一-鿿\-]{1,32}" title="支持中英文、数字、下划线和短横线"></label>
+<label id="dept" hidden>申请部门<input id="department" maxlength="32" placeholder="填写实际所属部门"></label>
+<label>密码<input id="password" type="password" minlength="10" maxlength="128" required autocomplete="current-password" placeholder="至少 10 个字符"></label>
+<label id="repeat" hidden>确认密码<input id="confirmation" type="password" maxlength="128" autocomplete="new-password"></label>
+<button id="submit">登录</button>
+<p id="message" role="status"></p>
+</form>
+</section>
+</main>
+<script nonce="__NONCE__">
+const el=id=>document.getElementById(id);
+let registering=false;
+function mode(value){
+  registering=value;
+  el('message').textContent='';
+  el('password').value=el('confirmation').value='';
+  el('password').autocomplete=value?'new-password':'current-password';
+  el('dept').hidden=el('repeat').hidden=!value;
+  el('department').disabled=el('confirmation').disabled=!value;
+  el('department').required=el('confirmation').required=value;
+  el('signin').setAttribute('aria-pressed',String(!value));
+  el('signup').setAttribute('aria-pressed',String(value));
+  el('title').textContent=value?'申请员工账号':'欢迎回来';
+  el('hint').textContent=value?'由管理员审核并分配部门和权限。':'员工和管理员使用同一入口登录。';
+  el('submit').textContent=value?'提交注册申请':'登录';
+}
+el('signin').onclick=()=>mode(false);
+el('signup').onclick=()=>mode(true);
+el('form').onsubmit=async event=>{
+  event.preventDefault();
+  const message=el('message');
+  message.className='';
+  const body={name:el('name').value.trim(),password:el('password').value};
+  if(registering){
+    if(body.password!==el('confirmation').value){message.textContent='两次输入的密码不一致。';return}
+    body.department=el('department').value.trim();
+  }
+  message.textContent='';
+  el('submit').disabled=el('signup').disabled=el('signin').disabled=true;
+  try{
+    const response=await fetch('/v1/auth/'+(registering?'register':'login'),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error'});
+    const data=await response.json();
+    if(!response.ok){message.textContent=typeof data.detail==='string'?data.detail:'请检查用户名、部门和密码格式。';return}
+    if(registering){
+      mode(false); message.className='ok';
+      message.textContent='申请已提交，管理员审核通过后即可登录。';return;
+    }
+    new BroadcastChannel('nanobot-account').postMessage('login');
+    const next=new URLSearchParams(location.search).get('next');
+    location.replace(next==='/knowledge'?next:data.role==='admin' && next!=='/chat'?'/admin':'/chat');
+  }catch{message.textContent='无法连接，请检查本地服务。'}
+  finally{el('submit').disabled=el('signup').disabled=el('signin').disabled=false}
+};
+mode(false);
+</script>
+</html>

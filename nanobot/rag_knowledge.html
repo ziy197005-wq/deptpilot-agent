@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知识库管理 · Nanobot</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}
+body{margin:0;color:#142d45;background:#f5f8fc;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+header,.row,nav,form{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header{padding:16px 4vw;background:white;border-bottom:1px solid #dae4ee}
+strong{font:700 22px "Segoe UI",sans-serif;letter-spacing:-.7px}
+nav,.push{margin-left:auto}
+a,button{color:#095cba;cursor:pointer;text-decoration:none}
+input,button,textarea,select{font:inherit;border-radius:8px;border:1px solid #cbd9e8;padding:7px 12px;background:white;color:inherit;min-width:0}
+button:hover,a:hover,button[aria-pressed=true]{background:#e5f0ff;color:#095cba}
+.primary{background:#095cba;color:white;border-color:#095cba}
+.primary:hover{background:#074887;color:white}
+button:disabled{opacity:.5;cursor:default}
+input{flex:1;min-width:140px}
+small,#summary,label{color:#506780;font-size:13px}
+main{max-width:1200px;margin:4vh auto;padding:0 3vw}
+h1,h2,p{margin:0 0 12px;overflow-wrap:anywhere}
+h1{font-size:28px}h2{font-size:19px}
+svg{display:block;margin-bottom:20px}
+#message{color:#095cba;min-height:26px;margin:10px auto;max-width:1120px}
+#message.error,#remove{color:#aa361b}
+#desk{display:grid;grid-template-columns:minmax(245px,28%) minmax(0,1fr);border-radius:14px;overflow:hidden;border:1px solid #d6e0ed;background:white;min-height:54vh}
+aside{border-right:1px solid #d6e0ed;background:#f0f5fb;padding:18px}
+aside .row{gap:6px;margin-bottom:16px}
+#files{max-height:57vh;overflow:auto}
+#files button{display:block;width:100%;padding:12px;text-align:left;background:transparent;border:1px solid transparent;overflow-wrap:anywhere}
+#files button:hover,#files button[aria-pressed=true]{background:white;border-color:#cbd9e8}
+small{display:block}
+section{padding:24px}
+#tabs{border-bottom:1px solid #dae4ee;margin-bottom:20px;gap:16px}
+#tabs button{border:0;border-radius:0;padding:8px 0;color:#506780}
+#tabs button[aria-pressed=true]{color:#095cba;background:white;box-shadow:inset 0 -3px #095cba}
+textarea{width:100%;height:39vh;resize:vertical;margin:14px 0;line-height:1.8}
+#chunks,#hits{max-height:51vh;overflow:auto}
+article{border-left:3px solid #84afdf;padding:0 14px;margin:14px 0 22px}
+article p{white-space:pre-wrap}
+[hidden]{display:none!important}
+@media(max-width:740px){#desk{grid-template-columns:1fr}#files{max-height:150px}aside,section{padding:14px}header,nav,.row{gap:7px}aside{border:0}main{margin:16px auto}input{width:100%}button{padding:6px 9px}}
+</style>
+<header>
+<strong>Nanobot</strong><span>知识库管理</span>
+<nav><a id="admin" href="/admin" target="_blank" rel="noopener" hidden>管理控制台</a><a href="/chat" target="_blank" rel="noopener">问答</a><a href="/docs" target="_blank" rel="noopener">接口文档</a><button id="logout" hidden>退出登录</button></nav>
+</header>
+<main>
+<p id="message" role="status"></p>
+<div id="app" hidden>
+<small id="identity"></small>
+<div class="row"><h1>文档库</h1><span id="summary"></span>
+<button class="push" id="refresh">刷新列表</button><button id="sync">同步向量索引</button></div>
+<p><small id="indexNote"></small></p>
+<div id="desk">
+<aside>
+<div class="row"><button id="new" class="primary">＋ 新建</button><button id="upload">上传文档</button></div>
+<input type="file" id="file" accept=".txt,.md,.pdf,.docx" hidden>
+<small>支持 TXT、Markdown、PDF 和 DOCX。PDF 与 Word 先提取正文，最多 8 MiB。</small>
+<small id="strategy"></small>
+<div id="files"></div>
+<button id="history" hidden>历史版本与恢复</button><div id="versions"></div>
+</aside>
+<section>
+<div class="row" id="tabs"><button data-tab="preview">分块预览</button><button data-tab="edit">编辑文档</button><button data-tab="debug">检索调试</button></div>
+<div id="preview"><h2 id="title"></h2><div id="chunks"></div></div>
+<div id="edit" hidden>
+<div class="row"><input id="name" maxlength="117" aria-label="文件名" placeholder="文件名，例如 入职制度.md"></div>
+<div class="row"><label>生效日 <input type="date" id="start"></label><label>最后有效日 <input type="date" id="end"></label></div>
+<small>北京时间，留空不限。保存会立即替换现行版本，有效期外暂停检索。</small>
+<textarea id="text" aria-label="文档正文" placeholder="输入制度原文，按行分块。"></textarea>
+<div class="row"><small>UTF-8 · .md 或 .txt · 单文件最多 256 KiB</small><button id="save" class="push primary">保存文档</button></div>
+<div class="row" id="deletion" hidden>
+<input id="reason" maxlength="160" aria-label="删除原因" placeholder="删除原因（管理员可见，请勿粘贴正文）">
+<button id="remove">申请删除</button>
+</div>
+</div>
+<div id="debug" hidden>
+<form id="search">
+<input id="query" maxlength="256" placeholder="输入检索词" aria-label="检索词" required>
+<select id="method" aria-label="检索方式"><option value="keywords">关键词 BM25</option><option value="search">按项目配置</option></select>
+<select id="limit" aria-label="返回条数"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+<button class="primary">检索</button>
+</form>
+<p><small>关键词模式不加载模型。按项目配置检索可能调用向量模型和重排模型。</small></p>
+<div id="hits"></div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<script nonce="__NONCE__">
+/* session */
+let current = null, dirty = false;
+const api = (path, method='GET', body) => apiRequest('knowledge/'+path, method, body,
+  '输入格式不正确，请检查后重试。', 210000);
+function tab(id) {
+  for (const button of el('tabs').children) {
+    const selected = button.dataset.tab === id;
+    button.setAttribute('aria-pressed', String(selected));
+    el(button.dataset.tab).hidden = !selected;
+  }
+}
+function render(parent, chunks) {
+  parent.replaceChildren();
+  for (const chunk of chunks) {
+    const article = add(parent, 'article', '');
+    add(article, 'small', chunk.source + ' · 第 ' + chunk.line + ' 行');
+    if (chunk.expanded) add(article, 'small', '已从命中片段展开到本行原文');
+    if (chunk.section) add(article, 'small', chunk.section);
+    add(article, 'p', chunk.text);
+  }
+}
+function select(doc) {
+  current = doc;
+  dirty = false;
+  el('name').readOnly = !!doc;
+  el('name').value = doc?.name || '';
+  el('text').value = doc?.text || '';
+  el('start').value=doc?.start||'';
+  el('end').value=doc?.end||'';
+  el('deletion').hidden = !doc;
+  el('reason').value = '';
+  el('title').textContent = doc ? doc.name + ' · ' + doc.chunks.length + ' 个分块' : '选择一份文档查看分块';
+  render(el('chunks'), doc?.chunks || []);
+  for (const button of el('files').children) button.setAttribute('aria-pressed', String(button.dataset.name === doc?.name));
+  tab(doc || el('new').hidden ? 'preview' : 'edit');
+}
+function discard() {
+  return !dirty || confirm('尚有未保存的内容，确定放弃修改吗？');
+}
+const pathFor = name => 'document?' + new URLSearchParams({name});
+async function refresh(preferred) {
+  const data = await api('documents');
+  const user = data.user, readOnly = user.role === 'reader';
+  el('history').hidden=readOnly;
+  el('versions').replaceChildren();
+  el('identity').textContent = user.name + ' · ' + user.department + ' · ' +
+    ({reader:'只读',editor:'编辑',admin:'管理员'})[user.role];
+  el('admin').hidden = user.role !== 'admin';
+  el('new').hidden = el('upload').hidden = document.querySelector('[data-tab=edit]').hidden = readOnly;
+  el('strategy').textContent = (data.strategy === 'sentence' ? '优先按句切分' : '固定长度切分') +
+    '，每块最多 ' + data.chunk_size + ' 字，最多重叠 ' + data.overlap + ' 字' +
+    (data.headings ? '，按 Markdown 标题分节。' : '。');
+  el('summary').textContent = data.items.length + ' 份可管理文档 · ' + data.chunks + ' 个检索分块 · 跳过 ' + data.skipped + ' 份';
+  el('sync').hidden = readOnly || !data.persistent;
+  el('indexNote').textContent = '关键词检索每次读取最新文档。' + (data.persistent ?
+    '向量索引可手动同步，或在下次向量检索时自动更新。' : '未配置持久化向量索引。');
+  el('files').replaceChildren();
+  el('hits').replaceChildren();
+  for (const item of data.items) {
+    if(readOnly && item.inactive)continue;
+    const button = add(el('files'), 'button', item.name);
+    if(item.inactive)add(button,'small','有效期外');
+    button.dataset.name = item.name;
+    add(button, 'small', item.chunks + ' 块 · ' + Math.ceil(item.bytes / 1024) + ' KiB');
+    button.onclick = () => {
+      if (discard()) task(async () => {select(await api(pathFor(item.name)))});
+    };
+  }
+  const first = data.items.find(i => i.name === preferred && !(readOnly&&i.inactive)) || data.items.find(i => i.chunks);
+  select(null);
+  if (first) select(await api(pathFor(first.name)));
+}
+el('logout').onclick = () => {if (discard()) {dirty = false; logout()}};
+task(async () => {
+  el('logout').hidden = false;
+  await refresh();
+  el('app').hidden = false;
+});
+el('refresh').onclick = () => {if (discard()) task(() => refresh(current?.name))};
+for (const button of el('tabs').children) button.onclick = () => tab(button.dataset.tab);
+el('new').onclick = () => {
+  if (!discard()) return;
+  select(null);
+  notice('');
+  el('name').focus();
+};
+el('upload').onclick = () => el('file').click();
+el('file').onchange = () => {
+  const file = el('file').files[0];
+  el('file').value = '';
+  if (!file || !discard()) return;
+  task(async () => {
+    const format = file.name.split('.').pop().toLowerCase();
+    const binary = ['pdf','docx'].includes(format);
+    let text;
+    if (binary) {
+      if (file.size > 8388608) throw Error('PDF 和 DOCX 不能超过 8 MiB。');
+      text = (await api('extract?format=' + format, 'POST', file)).text;
+    } else {
+      if (file.size > 262144 || !/\.(txt|md)$/i.test(file.name)) throw Error('请选择 PDF、DOCX 或不超过 256 KiB 的文本文件。');
+      try {text = new TextDecoder('utf-8', {fatal:true}).decode(await file.arrayBuffer())}
+      catch {throw Error('无法读取文件，请确认采用 UTF-8 编码。')}
+    }
+    select(null);
+    el('name').value = binary ? file.name.replace(/\.[^.]+$/, format === 'pdf' ? '.md' : '.txt') : file.name;
+    el('text').value = text;
+    dirty = true;
+    return binary ? '已提取文字，请核对草稿后保存。图片和扫描页未做 OCR。' : '已载入草稿，保存后才能检索。';
+  });
+};
+el('name').oninput = el('text').oninput = () => {dirty = true};
+el('start').onchange=el('end').onchange=()=>{dirty=true};
+function versions(before){
+  task(async()=>{
+    const rows=await api('versions'+(before?'?before='+before:''));
+    const list=el('versions');list.replaceChildren();
+    for(const v of rows){
+      const b=add(list,'button',v.name+' #'+v.id+' · '+localTime(v.created)+' · '+v.author);
+      b.onclick=()=>{
+        if(!discard())return;
+        task(async()=>{
+          const old=await api('versions?number='+v.id);
+          const exists=[...el('files').children].some(x=>x.dataset.name===v.name);
+          select(exists?await api(pathFor(v.name)):null);
+          tab('edit');el('name').value=v.name;el('text').value=old.text;
+          el('start').value=v.start||'';el('end').value=v.end||'';
+          dirty=true;return '已载入历史草稿，请检查有效期和正文，保存后恢复。';
+        });
+      };
+    }
+    if(rows.length===100)add(list,'button','更早版本').onclick=()=>versions(rows.at(-1).id);
+    return rows.length?'选择版本载入草稿。':'暂无历史版本。';
+  });
+}
+el('history').onclick=()=>versions();
+window.onbeforeunload = event => {if (dirty) {event.preventDefault(); event.returnValue = true}};
+el('save').onclick = () => task(async () => {
+  const name = el('name').value.trim();
+  const dates=['start','end'].map(id=>el(id).value?'&'+id+'='+el(id).value:'').join('');
+  const result = await api(pathFor(name) + (current ? '&revision=' + current.revision : '')+dates, 'PUT', el('text').value);
+  dirty = false;
+  await refresh(result.name);
+  return '已保存 ' + name;
+});
+el('remove').onclick = () => {
+  const reason = el('reason').value.trim();
+  if (!reason) {
+    notice('请说明删除原因，方便管理员判断。', true);
+    el('reason').focus();
+    return;
+  }
+  if (dirty) return notice('正文有未保存的修改，请先保存或重新选择文档。', true);
+  if (!current || !confirm('申请删除已保存的「' + current.name + '」？管理员批准后才会删除。')) return;
+  task(async () => {
+    const pending = await api(pathFor(current.name) + '&revision=' + current.revision, 'DELETE', {reason});
+    return '申请 #' + pending.id + ' 等待管理员审批。审批截止 ' + localTime(pending.expires_at) +
+      '，过期保留原文。重复提交沿用首次原因和截止时间。';
+  });
+};
+el('sync').onclick = () => {
+  if (confirm('同步已保存文档并清理过期向量？有新内容时会加载向量模型。')) task(async () => {
+    const d = await api('sync', 'POST');
+    return '向量索引已同步 · 新增 ' + d.indexed + ' · 复用 ' + d.reused + ' · 移除 ' + d.removed;
+  });
+};
+el('search').onsubmit = event => {
+  event.preventDefault();
+  task(async () => {
+    el('hits').replaceChildren();
+    const body = {query:el('query').value, limit:Number(el('limit').value)};
+    const d = await api(el('method').value, 'POST', body);
+    render(el('hits'), d.hits);
+    const mode = {hybrid:'混合检索', bm25_fallback:'降级为关键词检索'}[d.mode] || '关键词检索';
+    return mode + ' · 命中 ' + d.hits.length + ' 条 · 跳过 ' + d.skipped + ' 份' +
+      (d.normalized_hits != null ? ' · 同义归一候选 ' + d.normalized_hits : '') +
+      (d.semantic_hits != null ? ' · 向量候选 ' + d.semantic_hits + '（阈值 ' + d.min_similarity + '）' : '') +
+      (d.sync_deferred === 'incomplete_scan' ? ' · 文档读取不完整，已暂停索引同步' : '') +
+      (d.rerank ? ' · 重排状态 ' + d.rerank : '') +
+      (d.reason === 'low_memory' ? ' · 内存不足' : d.reason === 'embedding_error' ? ' · 向量生成失败' : '');
+  });
+};
+</script>
+</html>

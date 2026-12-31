@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理控制台 · Nanobot</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8fc;color:#142d45;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+header,nav,form,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{background:white;padding:16px 4vw;border-bottom:1px solid #dae4ee}
+strong{font:700 22px "Segoe UI",sans-serif;letter-spacing:-.7px}
+a,button{cursor:pointer;color:#095cba;text-decoration:none}
+button,input,select{font:inherit;background:white;border-radius:8px;border:1px solid #cbd9e8;padding:7px 12px;max-width:100%}
+button:hover,a:hover,button[aria-pressed=true]{background:#e5f0ff}
+button:disabled{opacity:.6;cursor:wait}
+.primary{color:white;background:#095cba;border-color:#095cba}
+.primary:hover{background:#074887}
+.danger,#message{color:#ae351b}
+.push{margin-left:auto}
+main{max-width:1140px;margin:4vh auto;padding:0 3vw}
+svg{display:block}
+h1,h2,p{margin:0 0 10px;overflow-wrap:anywhere}
+h1{font-size:27px}h2{font-size:18px}
+nav{border-bottom:1px solid #dae4ee;margin:16px 0;gap:15px}
+nav button{border:0;border-radius:0;background:none;color:#536c83;padding:10px 2px}
+nav button[aria-pressed=true]{box-shadow:inset 0 -3px #095cba;background:none;color:#095cba}
+small,#hint{color:#506780;display:block}
+input,select{display:block;width:100%;min-width:0;color:#142d45}
+label{flex:1;min-width:130px}
+#message{max-width:100%;min-height:25px;margin:12px auto}
+#filters{margin:12px 0}
+#filters input{flex:3;min-width:180px}
+#filters select{width:auto}
+.reason{margin-top:6px;padding:5px 10px;border-left:3px solid #7b9cc1;background:#f5f8fc}
+#rows{background:white;border:1px solid #dae4ee;border-radius:12px;overflow:hidden}
+article{padding:15px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+article+article{border-top:1px solid #e1ebf6}
+article div{flex:1;min-width:200px;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:530px){header,nav{gap:8px}button{padding:6px 9px}article{padding:12px}article div{min-width:100%}}
+</style>
+<header><strong>Nanobot</strong><span>管理控制台</span><a class="push" href="/knowledge" target="_blank" rel="noopener">知识库</a><button id="logout" hidden>退出</button></header>
+<main>
+<p id="message" role="alert"></p>
+<div id="app" hidden>
+<div class="row"><h1>访问与审批</h1><a href="/work">业务审批与统计</a><button class="push" id="refresh">刷新</button></div>
+<nav id="tabs"><button data-view="approvals">删除审批</button><button data-view="users">成员管理</button><button data-view="audit">操作审计</button></nav>
+<p id="hint"></p>
+<form id="filters" hidden>
+<input id="q" type="search" maxlength="128" aria-label="搜索审计记录" placeholder="员工、部门、文件名、接口、工具或请求编号">
+<select id="scope" aria-label="请求结果"><option value="all">全部请求</option><option value="errors">仅失败请求</option></select>
+<button class="primary">查询</button><button type="button" id="clear">清空筛选</button>
+</form>
+<div id="rows"></div>
+</div>
+</main>
+<script nonce="__NONCE__">
+/* session */
+let view = 'users';
+const api = (path, method='GET', body) => apiRequest('admin/'+path, method, body,
+  '请检查名称，仅支持中英文、数字、下划线和短横线。', 15000);
+function action(row, label, prompt, path, method, body) {
+  const button = add(row,'button',label);
+  if (['停用','批准删除'].includes(label)) button.className = 'danger';
+  button.onclick = () => {
+    if (confirm(prompt)) task(async () => {
+      await api(path,method,body);
+      await refresh();
+    });
+  };
+}
+const roles = {reader:'只读',editor:'编辑'};
+const states = {pending:'待审批',approved:'已删除',rejected:'已拒绝',expired:'已过期',revoked:'已撤销',stale:'版本已失效'};
+async function refresh(next=view) {
+  const filter = new URLSearchParams({q:el('q').value.trim(),errors:el('scope').value==='errors'});
+  const items = await api(next==='audit' ? 'audit?'+filter : next);
+  view = next;
+  el('filters').hidden = view!=='audit';
+  for (const button of el('tabs').children) button.setAttribute('aria-pressed',String(view===button.dataset.view));
+  el('hint').textContent = {
+    approvals:'申请 15 分钟后过期。批准后从检索库移除，历史归档保留。文档变更后需重新申请。',
+    users:'请先核对员工身份。「默认」部门可访问原知识库。更改角色、调岗或停用会注销会话并撤销负责人资格。负责人可查看本部门待初审的请假、报销申请。',
+    audit:'在最近 2000 条记录中查询，最多显示最新 100 条。失败请求指 HTTP 状态码 400 及以上。'
+  }[view];
+  const rows = el('rows');
+  rows.replaceChildren();
+  if (!items.length) add(rows,'article',view==='users'?'暂无员工注册申请或账号。':'暂无记录。');
+  for (const item of items) {
+    const row = add(rows,'article',''), info = add(row,'div','');
+    if (view === 'users') {
+      add(info,'b',item.name);
+      const path='users/'+encodeURIComponent(item.name);
+      const labels={pending:'待审核',active:'已启用',disabled:'已停用',rejected:'已拒绝',reset:'待重新注册'};
+      add(info,'small',labels[item.status]+' · '+item.department+(item.status==='pending'?'（申请部门）':' · '+roles[item.role]));
+      if(item.needs_reset && item.status==='disabled'){
+        add(info,'small','旧账号须先重置，再由员工重新注册。');
+      } else if(['pending','active','disabled'].includes(item.status)){
+        const dept=add(row,'label','部门');
+        const input=add(dept,'input','');
+        input.value=item.department;
+        input.maxLength=32;
+        const label=add(row,'label','角色');
+        const select=add(label,'select','');
+        for(const [value,text] of Object.entries(roles)) add(select,'option',text).value=value;
+        select.value=item.role;
+        const op={pending:'approve',active:'update',disabled:'enable'}[item.status];
+        const save=add(row,'button',{approve:'批准注册',update:'保存权限',enable:'重新启用'}[op]);
+        save.className='primary';
+        save.onclick=()=>{
+          const department=input.value.trim(),role=select.value;
+          if(confirm(save.textContent+'：'+item.name+' / '+department+' / '+roles[role]+'？')) task(async()=>{
+            const saved=await api(path,'PUT',{action:op,department,role});
+            await refresh();
+            if(saved.changed===false) return '权限未变化，员工无需重新登录。';
+          });
+        };
+      }
+      if(item.status==='pending') action(row,'拒绝','拒绝 '+item.name+' 的注册申请？',path+'/reject','POST');
+      if(item.status==='active') action(row,'停用','停用 '+item.name+' 并注销其登录？',path+'/disable','POST');
+      if(item.status==='active') action(row,item.is_lead?'取消负责人':'设为负责人',
+        item.is_lead?'撤销初审权限？':'由 '+item.name+' 负责本部门初审并替换原负责人？',
+        'lead/'+encodeURIComponent(item.name)+'?enabled='+(!item.is_lead),'PUT');
+      if(item.status!=='reset') action(row,'重置账号','清除 '+item.name+' 的密码并注销登录？员工须用原用户名重新注册，审核后才能访问历史资料。',path+'/reset','POST');
+    } else if (view === 'approvals') {
+      const title = item.department+' / '+item.document;
+      add(info,'b','#'+item.id+' '+title);
+      add(info,'small',item.actor+' · '+localTime(item.created)+' · 版本 '+item.revision.slice(0,12));
+      add(info,'div','删除原因　'+(item.reason || '未填写')).className='reason';
+      add(row,'span',states[item.status]);
+      if (item.status === 'pending') {
+        add(info,'small','审批截止 '+localTime(item.expires_at));
+        action(row,'拒绝','拒绝删除 '+title+'？','approvals/'+item.id,'POST',{action:'reject'});
+        action(row,'批准删除','从当前知识库删除 '+title+'？已归档的历史版本仍会保留。','approvals/'+item.id,'POST',{action:'approve'});
+      }
+    } else {
+      add(info,'b',item.actor+' · '+item.department+' '+item.operation);
+      add(info,'small',[localTime(item.created),item.target,item.tools,item.request_id].filter(Boolean).join(' · '));
+      add(row,'span',item.status+' · '+item.elapsed_ms+' ms');
+    }
+  }
+}
+el('filters').onsubmit = event => {event.preventDefault(); task(() => refresh('audit'))};
+el('clear').onclick = () => {el('filters').reset(); task(() => refresh('audit'))};
+for (const button of el('tabs').children) button.onclick = () => task(() => refresh(button.dataset.view));
+el('refresh').onclick = () => task(() => refresh());
+el('logout').onclick = logout;
+el('app').hidden = el('logout').hidden = false;
+task(() => refresh());
+</script>
+</html>
